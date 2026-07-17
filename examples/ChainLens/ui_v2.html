@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChainLens | Decentralized Asset Tracking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.15);
+    }
+    body {
+      background: #020617;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 40%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
+      animation: auroraShift 20s ease-in-out infinite alternate;
+    }
+    @keyframes auroraShift {
+      0% { transform: translateX(-5%) translateY(-2%) scale(1.02); }
+      100% { transform: translateX(5%) translateY(2%) scale(0.98); }
+    }
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .telemetry-row {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      transition: background 0.2s ease;
+    }
+    .telemetry-row:hover {
+      background: rgba(16, 185, 129, 0.03);
+    }
+    .telemetry-row:last-child {
+      border-bottom: none;
+    }
+    .status-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.9); }
+    }
+    .sparkline {
+      width: 80px;
+      height: 24px;
+    }
+    .nav-link {
+      position: relative;
+      padding: 0.5rem 0;
+      color: #94a3b8;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: #e2e8f0;
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--primary);
+      box-shadow: 0 0 6px var(--primary);
+    }
+    .mono-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .scanline {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      opacity: 0.3;
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(400px); }
+    }
+    .asset-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr 80px;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .asset-row:hover {
+      background: rgba(16, 185, 129, 0.04);
+      border-left: 2px solid var(--primary);
+      padding-left: calc(1.5rem - 2px);
+    }
+    .asset-row:last-child {
+      border-bottom: none;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tag-eth { background: rgba(99, 102, 241, 0.1); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.2); }
+    .tag-sol { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .tag-pol { background: rgba(168, 85, 247, 0.1); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.2); }
+    .tag-arb { background: rgba(251, 146, 60, 0.1); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.2); }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.625rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: white;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      padding: 0.625rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-content {
+      display: inline-block;
+      animation: ticker 30s linear infinite;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body class="min-h-screen relative">
+  <div class="aurora-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Navigation -->
+  <nav class="relative z-10 border-b border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-14">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v6m0 6v6m4.22-10.22l4.24-4.24M6.34 17.66l-4.24 4.24M23 12h-6m-6 0H1m20.24 4.24l-4.24-4.24M6.34 6.34L2.1 2.1"/>
+            </svg>
+          </div>
+          <span class="font-semibold text-lg tracking-tight">ChainLens</span>
+        </div>
+        <div class="flex items-center gap-8">
+          <a href="#" class="nav-link active">Dashboard</a>
+          <a href="#" class="nav-link">Provenance</a>
+          <a href="#" class="nav-link">Alerts</a>
+          <a href="#" class="nav-link">API</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-500/5 border border-emerald-500/10">
+            <div class="status-pulse"></div>
+            <span class="text-xs font-mono text-emerald-400">LIVE</span>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-mono text-slate-400 cursor-pointer hover:border-slate-600 transition-colors">
+            OP
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-7xl mx-auto px-6 pt-8 pb-16">
+    <!-- Hero Section -->
+    <div class="mb-10">
+      <div class="flex items-end justify-between">
+        <div class="max-w-2xl">
+          <p class="text-emerald-400 text-sm font-mono mb-3 tracking-wider uppercase">Decentralized Asset Tracking</p>
+          <h1 class="text-4xl font-bold text-white leading-tight mb-4">
+            Real-time asset provenance<br>for multi-chain operations
+          </h1>
+          <p class="text-slate-400 text-lg leading-relaxed">
+            Trace asset lineage across Ethereum, Solana, Polygon, and Arbitrum with sub-second latency. 
+            Verify custody transitions and detect anomalous movement patterns.
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <button class="btn-ghost">View Documentation</button>
+          <button class="btn-primary">Connect Wallet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telemetry Ribbon (Replaces KPI Cards) -->
+    <div class="glass-panel rounded-lg mb-8 overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-2 border-b border-slate-700/30 bg-slate-900/30">
+        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+        <span class="text-xs font-mono text-slate-400 uppercase tracking-wider">Live Telemetry</span>
+        <span class="text-xs text-slate-600 ml-auto font-mono">v2.4.1-stable</span>
+      </div>
+      <div class="divide-y divide-slate-700/20">
+        <div class="telemetry-row">
+          <div class="flex items-center gap-4 min-w-[200px]">
+            <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+            <div>
+              <p class="text-xs text-slate-500 font-mono uppercase">Total Tracked Assets</p>
+              <p class="text-2xl font-bold text-white mono-value">2,847,293</p>
+            </div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 24">
+            <path d="M0,20 Q10,18 20,16 T40,14 T60,10 T80,6" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.6"/>
+            <path d="M0,20 Q10,18 20,16 T40,14 T60,10 T80,6 L80,24 L0,24 Z" fill="url(#grad1)" opacity="0.1"/>
+            <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+          </svg>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">24h CHANGE</p>
+            <p class="text-emerald-400 font-mono text-sm">+12,847 <span class="text-xs">(+0.45%)</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">LAST SCAN</p>
+            <p class="text-slate-300 font-mono text-sm">0.3s ago</p>
+          </div>
+        </div>
+        <div class="telemetry-row">
+          <div class="flex items-center gap-4 min-w-[200px]">
+            <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+            <div>
+              <p class="text-xs text-slate-500 font-mono uppercase">Active Provenance Chains</p>
+              <p class="text-2xl font-bold text-white mono-value">14</p>
+            </div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 24">
+            <path d="M0,18 Q20,16 30,12 T50,14 T70,8 T80,10" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/>
+            <path d="M0,18 Q20,16 30,12 T50,14 T70,8 T80,10 L80,24 L0,24 Z" fill="url(#grad2)" opacity="0.1"/>
+            <defs><linearGradient id="grad2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+          </svg>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">NEW TODAY</p>
+            <p class="text-emerald-400 font-mono text-sm">+2 <span class="text-xs">Arbitrum, Base</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">UPTIME</p>
+            <p class="text-slate-300 font-mono text-sm">99.97%</p>
+          </div>
+        </div>
+        <div class="telemetry-row">
+          <div class="flex items-center gap-4 min-w-[200px]">
+            <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+            <div>
+              <p class="text-xs text-slate-500 font-mono uppercase">Anomaly Flags</p>
+              <p class="text-2xl font-bold text-white mono-value">3</p>
+            </div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 24">
+            <path d="M0,22 Q15,20 25,18 T45,12 T65,16 T80,14" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.6"/>
+            <path d="M0,22 Q15,20 25,18 T45,12 T65,16 T80,14 L80,24 L0,24 Z" fill="url(#grad3)" opacity="0.1"/>
+            <defs><linearGradient id="grad3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="transparent"/></linearGradient></defs>
+          </svg>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">SEVERITY</p>
+            <p class="text-amber-400 font-mono text-sm">MEDIUM</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-mono">UNRESOLVED</p>
+            <p class="text-slate-300 font-mono text-sm">1</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asset Tracking Table -->
+    <div class="glass-panel rounded-lg overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700/30">
+        <div class="flex items-center gap-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Recent Asset Movements</h2>
+          <div class="flex gap-2">
+            <button class="px-3 py-1 text-xs font-mono rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">All</button>
+            <button class="px-3 py-1 text-xs font-mono rounded bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600 transition-colors">High Value</button>
+            <button class="px-3 py-1 text-xs font-mono rounded bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600 transition-colors">Flagged</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <input type="text" placeholder="Search asset hash..." class="bg-slate-900/50 border border-slate-700 rounded-md px-3 py-1.5 text-sm text-slate-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 w-64 font-mono text-xs">
+          </div>
+          <button class="p-2 rounded-md border border-slate-700 hover:border-slate-600 transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <div class="min-w-[900px]">
+          <!-- Header -->
+          <div class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 px-6 py-3 border-b border-slate-700/30 bg-slate-900/20">
+            <span class="text-xs font-mono text-slate-500 uppercase">Asset / Hash</span>
+            <span class="text-xs font-mono text-slate-500 uppercase">Chain</span>
+            <span class="text-xs font-mono text-slate-500 uppercase text-right">Value</span>
+            <span class="text-xs font-mono text-slate-500 uppercase text-right">Block</span>
+            <span class="text-xs font-mono text-slate-500 uppercase text-right">Age</span>
+            <span class="text-xs font-mono text-slate-500 uppercase">Status</span>
+          </div>
+          <!-- Rows -->
+          <div class="asset-row">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-400">Ξ</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Wrapped Ether</p>
+                <p class="text-xs font-mono text-slate-500">0x7a2f...9e4b</p>
+              </div>
+            </div>
+            <span class="tag tag-eth">ETH</span>
+            <p class="text-right font-mono text-sm text-white">$2,847.00</p>
+            <p class="text-right font-mono text-sm text-slate-400">18,492,103</p>
+            <p class="text-right font-mono text-sm text-slate-400">2m ago</p>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+              <span class="text-xs text-emerald-400 font-mono">VERIFIED</span>
+            </div>
+          </div>
+          <div class="asset-row">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-400">S</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Solana USDC</p>
+                <p class="text-xs font-mono text-slate-500">EPjFW...5RBtd</p>
+              </div>
+            </div>
+            <span class="tag tag-sol">SOL</span>
+            <p class="text-right font-mono text-sm text-white">$1,250,000.00</p>
+            <p class="text-right font-mono text-sm text-slate-400">284,710,392</p>
+            <p class="text-right font-mono text-sm text-slate-400">5m ago</p>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+              <span class="text-xs text-emerald-400 font-mono">VERIFIED</span>
+            </div>
+          </div>
+          <div class="asset-row">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-400">P</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Polygon MATIC</p>
+                <p class="text-xs font-mono text-slate-500">0x3a1c...7f2d</p>
+              </div>
+            </div>
+            <span class="tag tag-pol">POL</span>
+            <p class="text-right font-mono text-sm text-white">$45,230.00</p>
+            <p class="text-right font-mono text-sm text-slate-400">52,103,882</p>
+            <p class="text-right font-mono text-sm text-slate-400">12m ago</p>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
+              <span class="text-xs text-amber-400 font-mono">PENDING</span>
+            </div>
+          </div>
+          <div class="asset-row">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-400">A</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Arbitrum WBTC</p>
+                <p class="text-xs font-mono text-slate-500">0x2f2a...8c1e</p>
+              </div>
+            </div>
+            <span class="tag tag-arb">ARB</span>
+            <p class="text-right font-mono text-sm text-white">$890,500.00</p>
+            <p class="text-right font-mono text-sm text-slate-400">184,293,001</p>
+            <p class="text-right font-mono text-sm text-slate-400">18m ago</p>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+              <span class="text-xs text-red-400 font-mono">FLAGGED</span>
+            </div>
+          </div>
+          <div class="asset-row">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                <span class="text-xs font-mono text-slate-400">Ξ</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Uniswap LP Token</p>
+                <p class="text-xs font-mono text-slate-500">0x9e8d...3a2f</p>
+              </div>
+            </div>
+            <span class="tag tag-eth">ETH</span>
+            <p class="text-right font-mono text-sm text-white">$156,780.00</p>
+            <p class="text-right font-mono text-sm text-slate-400">18,492,098</p>
+            <p class="text-right font-mono text-sm text-slate-400">24m ago</p>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+              <span class="text-xs text-emerald-400 font-mono">VERIFIED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3 border-t border-slate-700/30 flex items-center justify-between">
+        <p class="text-xs text-slate-500 font-mono">Showing 5 of 2,847,293 assets</p>
+        <div class="flex gap-2">
+          <button class="px-3 py-1.5 text-xs font-mono rounded border border-slate-700 text-slate-400 hover:border-slate-600 transition-colors">Previous</button>
+          <button class="px-3 py-1.5 text-xs font-mono rounded border border-slate-700 text-slate-400 hover:border-slate-600 transition-colors">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+      <!-- Chain Health -->
+      <div class="glass-panel rounded-lg p-6 lg:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-sm font-semibold text-white uppercase tracking-wider">Chain Health Monitors</h3>
+          <span class="text-xs font-mono text-slate-500">Updated: 0.3s ago</span>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-24 flex items-center gap-2">
+              <span class="tag tag-eth text-xs">ETH</span>
+            </div>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: 98%"></div>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 w-16 text-right">98ms</span>
+            <span class="text-xs font-mono text-emerald-400 w-20 text-right">HEALTHY</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-24 flex items-center gap-2">
+              <span class="tag tag-sol text-xs">SOL</span>
+            </div>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: 95%"></div>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 w-16 text-right">145ms</span>
+            <span class="text-xs font-mono text-emerald-400 w-20 text-right">HEALTHY</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-24 flex items-center gap-2">
+              <span class="tag tag-pol text-xs">POL</span>
+            </div>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500 rounded-full" style="width: 72%"></div>
+            </div>
+            <span class="text-xs font-mono text-amber-400 w-16 text-right">312ms</span>
+            <span class="text-xs font-mono text-amber-400 w-20 text-right">DEGRADED</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-24 flex items-center gap-2">
+              <span class="tag tag-arb text-xs">ARB</span>
+            </div>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: 96%"></div>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 w-16 text-right">178ms</span>
+            <span class="text-xs font-mono text-emerald-400 w-20 text-right">HEALTHY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="glass-panel rounded-lg p-6">
+        <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-6">Quick Actions</h3>
+        <div class="space-y-3">
+          <button class="w-full flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-700/50 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-all group">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-medium text-white">Trace Asset</p>
+              <p class="text-xs text-slate-500">Query by hash or contract</p>
+            </div>
+          </button>
+          <button class="w-full flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-700/50 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-all group">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-medium text-white">Set Alert</p>
+              <p class="text-xs text-slate-500">Monitor for anomalies</p>
+            </div>
+          </button>
+          <button class="w-full flex items-center gap-3 p-3 rounded-lg bg-slate-900/50 border border-slate-700/50 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-all group">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-medium text-white">Export Report</p>
+              <p class="text-xs text-slate-500">Download CSV or JSON</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Ticker -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 bg-slate-950/90 border-t border-slate-800/50 backdrop-blur-sm">
+    <div class="ticker-wrap py-2">
+      <div class="ticker-content">
+        <span class="text-xs font-mono text-slate-500 mx-8">ETH/USD <span class="text-emerald-400">$2,847.23</span> <span class="text-emerald-400">+1.2%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">SOL/USD <span class="text-emerald-400">$98.45</span> <span class="text-emerald-400">+3.4%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">MATIC/USD <span class="text-red-400">$0.89</span> <span class="text-red-400">-0.8%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">ARB/USD <span class="text-emerald-400">$1.76</span> <span class="text-emerald-400">+0.5%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">BTC/USD <span class="text-emerald-400">$67,230.00</span> <span class="text-emerald-400">+2.1%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">ETH/USD <span class="text-emerald-400">$2,847.23</span> <span class="text-emerald-400">+1.2%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">SOL/USD <span class="text-emerald-400">$98.45</span> <span class="text-emerald-400">+3.4%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">MATIC/USD <span class="text-red-400">$0.89</span> <span class="text-red-400">-0.8%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">ARB/USD <span class="text-emerald-400">$1.76</span> <span class="text-emerald-400">+0.5%</span></span>
+        <span class="text-xs font-mono text-slate-500 mx-8">BTC/USD <span class="text-emerald-400">$67,230.00</span> <span class="text-emerald-400">+2.1%</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simulate live data updates
+    setInterval(() => {
+      const pulses = document.querySelectorAll('.status-pulse');
+      pulses.forEach(p => {
+        p.style.opacity = Math.random() > 0.5 ? '1' : '0.6';
+      });
+    }, 2000);
+  </script>
+</body>
+</html>

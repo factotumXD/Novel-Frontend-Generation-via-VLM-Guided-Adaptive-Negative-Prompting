@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow AI — Sprint Tracking for Remote Teams</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #FDF8F3;
+            --bg-warm: #F5EDE4;
+            --text-primary: #1A1A1A;
+            --text-secondary: #5C5C5C;
+            --text-muted: #8A8A8A;
+            --accent: #C84A2E;
+            --accent-hover: #A83D24;
+            --white: #FFFFFF;
+            --border: #E8E0D6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background-color: var(--text-primary);
+            color: var(--white) !important;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 5rem 5% 7rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-warm);
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-tag::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            position: relative;
+        }
+
+        .hero h1 em::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background-color: rgba(200, 74, 46, 0.15);
+            z-index: -1;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 480px;
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: var(--accent);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .hero-cta:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .hero-trust {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .avatar-group {
+            display: flex;
+        }
+
+        .avatar-group img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-primary);
+            margin-left: -10px;
+            object-fit: cover;
+        }
+
+        .avatar-group img:first-child {
+            margin-left: 0;
+        }
+
+        .trust-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .trust-text strong {
+            color: var(--text-primary);
+        }
+
+        .stars {
+            color: #D4A017;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        /* Hero Visual - Kanban Board */
+        .hero-visual {
+            position: relative;
+            z-index: 2;
+        }
+
+        .kanban-board {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .kanban-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sprint-badge {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .kanban-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .kanban-column {
+            background-color: var(--bg-primary);
+            border-radius: 6px;
+            padding: 0.75rem;
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .column-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .column-count {
+            background-color: var(--white);
+            color: var(--text-secondary);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .kanban-card {
+            background-color: var(--white);
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .kanban-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-label {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .label-design { background-color: #F3E5F5; color: #7B1FA2; }
+        .label-dev { background-color: #E3F2FD; color: #1565C0; }
+        .label-bug { background-color: #FFEBEE; color: #C62828; }
+        .label-qa { background-color: #FFF3E0; color: #E65100; }
+
+        .card-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .card-assignee {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--bg-warm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .card-points {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Background Blob */
+        .blob-bg {
+            position: absolute;
+            top: -10%;
+            right: -5%;
+            width: 600px;
+            height: 600px;
+            background-color: var(--bg-warm);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            opacity: 0.6;
+            z-index: 0;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 5%;
+            background-color: var(--white);
+        }
+
+        .features-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-card:nth-child(1) .feature-icon { background-color: #F3E5F5; }
+        .feature-card:nth-child(2) .feature-icon { background-color: #E8F5E9; }
+        .feature-card:nth-child(3) .feature-icon { background-color: #FFF3E0; }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 5rem 5%;
+            background-color: var(--bg-warm);
+        }
+
+        .stats-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Testimonial */
+        .testimonial {
+            padding: 6rem 5%;
+            background-color: var(--white);
+        }
+
+        .testimonial-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .quote-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--accent);
+            line-height: 1;
+            opacity: 0.3;
+        }
+
+        .testimonial blockquote {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-style: italic;
+            line-height: 1.5;
+            color: var(--text-primary);
+            margin: 1rem 0 2rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .testimonial-author img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .testimonial-author div {
+            text-align: left;
+        }
+
+        .testimonial-author strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .testimonial-author span {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* CTA Footer */
+        .cta-footer {
+            padding: 5rem 5%;
+            background-color: var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.08;
+            background-image: 
+                linear-gradient(45deg, transparent 48%, var(--white) 48%, var(--white) 52%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, var(--white) 48%, var(--white) 52%, transparent 52%);
+            background-size: 40px 40px;
+        }
+
+        .cta-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .cta-footer h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+
+        .cta-footer p {
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 2rem;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .cta-form input {
+            flex: 1;
+            padding: 0.9rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .cta-form button {
+            padding: 0.9rem 1.5rem;
+            background-color: var(--text-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .cta-form button:hover {
+            background-color: #333;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 5%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                padding-top: 3rem;
+            }
+
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+
+            .blob-bg {
+                width: 400px;
+                height: 400px;
+                top: 5%;
+                right: -10%;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-inner {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kanban-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="#" class="logo">TaskFlow <span>AI</span></a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#about">About</a>
+            <a href="#" class="nav-cta">Start Free Trial</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="blob-bg"></div>
+        <div class="hero-content">
+            <div class="hero-tag">Now with AI Sprint Prediction</div>
+            <h1>Sprint cycles that <em>actually</em> stay on track</h1>
+            <p>TaskFlow AI helps remote teams plan, execute, and retrospectsprints with predictive intelligence—so deadlines stop slipping and velocity keeps climbing.</p>
+            <a href="#" class="hero-cta">
+                Start your free 14-day trial
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 8h10M8 3l5 5-5 5"/>
+                </svg>
+            </a>
+            <div class="hero-trust">
+                <div class="avatar-group">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face" alt="User">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="User">
+                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face" alt="User">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="User">
+                </div>
+                <div class="trust-text">
+                    <div class="stars">★★★★★</div>
+                    <strong>4.9/5</strong> from 2,400+ teams
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="kanban-board">
+                <div class="kanban-header">
+                    <h3>Sprint 24 — Q3 Onboarding</h3>
+                    <span class="sprint-badge">Day 4 of 10</span>
+                </div>
+                <div class="kanban-columns">
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title">To Do</span>
+                            <span class="column-count">3</span>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-design">Design</span>
+                            <div class="card-title">Onboarding flow v3</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">SK</div>
+                                <span class="card-points">5 pts</span>
+                            </div>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-dev">Dev</span>
+                            <div class="card-title">API rate limiting</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">MR</div>
+                                <span class="card-points">8 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title">In Progress</span>
+                            <span class="column-count">2</span>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-bug">Bug</span>
+                            <div class="card-title">Login redirect loop</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">JL</div>
+                                <span class="card-points">3 pts</span>
+                            </div>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-dev">Dev</span>
+                            <div class="card-title">Webhook retry logic</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">AK</div>
+                                <span class="card-points">5 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="column-header">
+                            <span class="column-title">Done</span>
+                            <span class="column-count">4</span>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-qa">QA</span>
+                            <div class="card-title">E2E test coverage</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">TP</div>
+                                <span class="card-points">5 pts</span>
+                            </div>
+                        </div>
+                        <div class="kanban-card">
+                            <span class="card-label label-design">Design</span>
+                            <div class="card-title">Component library</div>
+                            <div class="card-meta">
+                                <div class="card-assignee">SK</div>
+                                <span class="card-points">8 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="features-inner">
+            <div class="section-header">
+                <h2>Built for how remote teams actually work</h2>
+                <p>Three core capabilities that replace your stack of disconnected tools.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>AI Sprint Forecasting</h3>
+                    <p>Our model analyzes 12+ months of your team's velocity to predict completion dates with 94% accuracy—before you commit to scope.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Async Standups</h3>
+                    <p>Automated check-ins that surface blockers across time zones. No more 6am calls for half the team.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Health Dashboards</h3>
+                    <p>Real-time visibility into cycle time, WIP limits, and burndown trends—designed for stakeholders, not just Scrum Masters.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stats-inner">
+            <div class="stat-item">
+                <h4>34%</h4>
+                <p>Faster sprint completion</p>
+            </div>
+            <div class="stat-item">
+                <h4>12h</h4>
+                <p>Avg. blocker resolution</p>
+            </div>
+            <div class="stat-item">
+                <h4>2,400+</h4>
+                <p>Teams onboarded</p>
+            </div>
+            <div class="stat-item">
+                <h4>94%</h4>
+                <p>Forecast accuracy</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonial">
+        <div class="testimonial-inner">
+            <div class="quote-mark">"</div>
+            <blockquote>We went from three tools and a spreadsheet to just TaskFlow. Our sprint retrospectives are actually productive now—we spend time on solutions, not hunting down why we missed estimates.</blockquote>
+            <div class="testimonial-author">
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop&crop=face" alt="Sarah Chen">
+                <div>
+                    <strong>Sarah Chen</strong>
+                    <span>VP of Engineering, Northwind Health</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-footer">
+        <div class="cta-pattern"></div>
+        <div class="cta-inner">
+            <h2>Ready to ship sprints on time?</h2>
+            <p>Join teams at Stripe, Notion, and Linear who rely on TaskFlow AI.</p>
+            <form class="cta-form" onsubmit="event.preventDefault(); alert('Thanks for your interest!');">
+                <input type="email" placeholder="sarah@company.com" required>
+                <button type="submit">Get Early Access</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 TaskFlow AI. Built for distributed teams everywhere.</p>
+    </footer>
+</body>
+</html>

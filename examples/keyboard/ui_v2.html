@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click & Clack — Workshop Series No. 7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #F7F3E8;
+            --parchment: #EDE8D8;
+            --linen: #E8E0D0;
+            --umber: #3E2723;
+            --terracotta: #C65D3B;
+            --terracotta-dark: #A04020;
+            --brass: #B8860B;
+            --brass-light: #D4A017;
+            --slate: #5D5C56;
+            --grid-line: #D5CFC3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Condensed', sans-serif;
+            background-color: var(--cream);
+            color: var(--umber);
+            line-height: 1.5;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center top;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--umber);
+            background: var(--cream);
+            position: relative;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: var(--umber);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--terracotta);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--slate);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 2px;
+            transition: border-color 0s, color 0s;
+        }
+
+        .nav-links a:hover {
+            color: var(--umber);
+            border-bottom-color: var(--terracotta);
+        }
+
+        .cart-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid var(--umber);
+            padding: 8px 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            background: var(--cream);
+        }
+
+        .cart-indicator:hover {
+            background: var(--parchment);
+        }
+
+        .cart-count {
+            background: var(--terracotta);
+            color: white;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            padding: 16px 0;
+            font-size: 0.8125rem;
+            color: var(--slate);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid var(--grid-line);
+        }
+
+        .breadcrumb a {
+            color: var(--slate);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--terracotta);
+            text-decoration: underline;
+        }
+
+        /* Hero Bento Grid */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 2px;
+            background: var(--umber);
+            margin: 32px 0;
+            border: 2px solid var(--umber);
+        }
+
+        .hero-cell {
+            background: var(--cream);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-cell-large {
+            grid-row: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--slate);
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 3.5rem;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin-bottom: 24px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.0625rem;
+            color: var(--slate);
+            max-width: 420px;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .spec-row {
+            display: flex;
+            gap: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--grid-line);
+        }
+
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .spec-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--slate);
+        }
+
+        .spec-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--umber);
+        }
+
+        .hero-image-cell {
+            padding: 0;
+            position: relative;
+        }
+
+        .hero-image-cell img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.85) contrast(1.05);
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(62, 39, 35, 0.9);
+            color: var(--cream);
+            padding: 12px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hero-data-cell {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .data-highlight {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--terracotta);
+            line-height: 1;
+        }
+
+        .data-unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--slate);
+            margin-top: 8px;
+        }
+
+        .data-desc {
+            font-size: 0.8125rem;
+            color: var(--slate);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* Workshop Note */
+        .workshop-note {
+            background: var(--parchment);
+            border: 2px solid var(--umber);
+            padding: 24px 32px;
+            margin-bottom: 48px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .note-icon {
+            width: 48px;
+            height: 48px;
+            border: 2px solid var(--umber);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            background: var(--cream);
+        }
+
+        .note-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.125rem;
+            margin-bottom: 8px;
+        }
+
+        .note-content p {
+            font-size: 0.9375rem;
+            color: var(--slate);
+            line-height: 1.6;
+        }
+
+        /* Product Configurator */
+        .config-section {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 48px;
+            margin-bottom: 64px;
+        }
+
+        .config-main h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--umber);
+        }
+
+        .config-group {
+            margin-bottom: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--grid-line);
+        }
+
+        .config-group-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--slate);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .config-group-title::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: var(--terracotta);
+        }
+
+        /* Switch selector - hardware-style toggles */
+        .switch-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .switch-option {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border: 2px solid var(--grid-line);
+            cursor: pointer;
+            transition: border-color 0s, background 0s;
+            background: var(--cream);
+        }
+
+        .switch-option:hover {
+            border-color: var(--slate);
+        }
+
+        .switch-option.selected {
+            border-color: var(--terracotta);
+            background: var(--parchment);
+        }
+
+        .switch-indicator {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--umber);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .switch-option.selected .switch-indicator::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            background: var(--terracotta);
+        }
+
+        .switch-details {
+            flex: 1;
+        }
+
+        .switch-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            margin-bottom: 4px;
+        }
+
+        .switch-desc {
+            font-size: 0.8125rem;
+            color: var(--slate);
+        }
+
+        .switch-specs {
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            color: var(--slate);
+        }
+
+        .switch-specs span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .switch-specs .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 0;
+        }
+
+        .dot-linear { background: var(--brass); }
+        .dot-tactile { background: var(--terracotta); }
+        .dot-clicky { background: var(--umber); }
+
+        /* Color swatches - rectangular with borders */
+        .color-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .color-swatch {
+            width: 64px;
+            height: 64px;
+            border: 2px solid var(--grid-line);
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0s;
+        }
+
+        .color-swatch:hover {
+            border-color: var(--slate);
+        }
+
+        .color-swatch.selected {
+            border-color: var(--terracotta);
+            border-width: 3px;
+        }
+
+        .color-swatch .swatch-label {
+            position: absolute;
+            bottom: -24px;
+            left: 0;
+            font-size: 0.6875rem;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .swatch-workshop-red { background: #8B2500; }
+        .swatch-brass-gold { background: #B8860B; }
+        .swatch-oxford-blue { background: #1A2F4B; }
+        .swatch-raw-umber { background: #5C4033; }
+        .swatch-sage-green { background: #7A8471; }
+
+        /* Layout selector - segmented control with sharp corners */
+        .layout-options {
+            display: flex;
+            border: 2px solid var(--umber);
+        }
+
+        .layout-option {
+            flex: 1;
+            padding: 16px 24px;
+            text-align: center;
+            cursor: pointer;
+            border-right: 2px solid var(--umber);
+            background: var(--cream);
+            transition: background 0s;
+            font-size: 0.9375rem;
+            font-weight: 500;
+        }
+
+        .layout-option:last-child {
+            border-right: none;
+        }
+
+        .layout-option:hover {
+            background: var(--parchment);
+        }
+
+        .layout-option.selected {
+            background: var(--umber);
+            color: var(--cream);
+        }
+
+        .layout-option .layout-sub {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        /* Order Panel */
+        .order-panel {
+            position: sticky;
+            top: 24px;
+            border: 2px solid var(--umber);
+            background: var(--cream);
+        }
+
+        .order-panel-header {
+            background: var(--umber);
+            color: var(--cream);
+            padding: 16px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .order-panel-body {
+            padding: 24px;
+        }
+
+        .price-display {
+            margin-bottom: 24px;
+        }
+
+        .price-main {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .price-note {
+            font-size: 0.8125rem;
+            color: var(--slate);
+            margin-top: 8px;
+        }
+
+        .order-config-summary {
+            border: 1px solid var(--grid-line);
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--parchment);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: var(--slate);
+        }
+
+        .summary-value {
+            font-weight: 600;
+        }
+
+        /* Quantity stepper - sharp buttons */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 24px;
+        }
+
+        .quantity-control label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-right: 16px;
+            color: var(--slate);
+        }
+
+        .qty-btn {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--umber);
+            background: var(--cream);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0s;
+        }
+
+        .qty-btn:hover {
+            background: var(--parchment);
+        }
+
+        .qty-btn:active {
+            background: var(--umber);
+            color: var(--cream);
+        }
+
+        .qty-input {
+            width: 60px;
+            height: 44px;
+            border-top: 2px solid var(--umber);
+            border-bottom: 2px solid var(--umber);
+            border-left: none;
+            border-right: none;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            background: var(--cream);
+            color: var(--umber);
+        }
+
+        /* Add to cart button - rectangular, no radius */
+        .btn-primary {
+            width: 100%;
+            padding: 18px 24px;
+            background: var(--terracotta);
+            color: white;
+            border: 2px solid var(--terracotta-dark);
+            font-family: 'IBM Plex Sans Condensed', sans-serif;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: background 0s;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary:hover {
+            background: var(--terracotta-dark);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px 24px;
+            background: var(--cream);
+            color: var(--umber);
+            border: 2px solid var(--umber);
+            font-family: 'IBM Plex Sans Condensed', sans-serif;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: background 0s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--parchment);
+        }
+
+        .shipping-note {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--grid-line);
+            font-size: 0.8125rem;
+            color: var(--slate);
+            line-height: 1.6;
+        }
+
+        /* Technical Specifications */
+        .tech-specs {
+            background: var(--parchment);
+            border: 2px solid var(--umber);
+            padding: 32px;
+            margin-bottom: 64px;
+        }
+
+        .tech-specs h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 24px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            background: var(--umber);
+            border: 2px solid var(--umber);
+        }
+
+        .specs-cell {
+            background: var(--cream);
+            padding: 20px;
+        }
+
+        .specs-cell-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--slate);
+            margin-bottom: 8px;
+        }
+
+        .specs-cell-value {
+            font-size: 0.9375rem;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 2px solid var(--umber);
+            padding: 48px 0;
+            background: var(--cream);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .footer-desc {
+            font-size: 0.875rem;
+            color: var(--slate);
+            line-height: 1.6;
+        }
+
+        .footer-col h4 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+            color: var(--slate);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col a {
+            color: var(--umber);
+            text-decoration: none;
+            font-size: 0.875rem;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0s;
+        }
+
+        .footer-col a:hover {
+            border-bottom-color: var(--terracotta);
+        }
+
+        .footer-bottom {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--grid-line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: var(--slate);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .hero-cell-large {
+                grid-column: span 2;
+                grid-row: span 1;
+            }
+            .config-section {
+                grid-template-columns: 1fr;
+            }
+            .order-panel {
+                position: static;
+            }
+            .specs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-cell-large {
+                grid-column: span 1;
+            }
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .layout-options {
+                flex-direction: column;
+            }
+            .layout-option {
+                border-right: none;
+                border-bottom: 2px solid var(--umber);
+            }
+            .layout-option:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <a href="#" class="logo">Click <span>&</span> Clack</a>
+                <nav>
+                    <ul class="nav-links">
+                        <li><a href="#">Keyboards</a></li>
+                        <li><a href="#">Switches</a></li>
+                        <li><a href="#">Keycaps</a></li>
+                        <li><a href="#">Workshop</a></li>
+                        <li><a href="#">Journal</a></li>
+                    </ul>
+                </nav>
+                <div class="cart-indicator">
+                    <span>Cart</span>
+                    <div class="cart-count">3</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <a href="#">Keyboards</a> / <a href="#">Workshop Series</a> / <strong>No. 7 — The Machinist</strong>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Hero Bento Grid -->
+        <div class="hero-grid">
+            <div class="hero-cell hero-cell-large">
+                <div>
+                    <div class="hero-label">Workshop Series — Edition No. 7</div>
+                    <h1 class="hero-title">The Machinist</h1>
+                    <p class="hero-subtitle">A tenkeyless board machined from a single billet of 6061 aluminum, finished by hand in our Portland workshop. Each unit carries the tool marks of its maker.</p>
+                </div>
+                <div class="spec-row">
+                    <div class="spec-item">
+                        <span class="spec-label">Layout</span>
+                        <span class="spec-value">87 Keys</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Mount</span>
+                        <span class="spec-value">Gasket</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Connectivity</span>
+                        <span class="spec-value">USB-C / BT</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Weight</span>
+                        <span class="spec-value">1.8 kg</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image-cell">
+                <img src="https://images.unsplash.com/photo-1595225476474-87563907a831?w=600&h=400&fit=crop&q=80" alt="Machined aluminum keyboard case with visible tool marks">
+                <div class="image-caption">Fig. 1 — Raw billet to finished case, 14 machining operations</div>
+            </div>
+            <div class="hero-data-cell">
+                <div class="hero-label">Actuation Force</div>
+                <div class="data-highlight">55<span style="font-size:1.5rem">g</span></div>
+                <div class="data-unit">±5g tolerance</div>
+                <div class="data-desc">Factory-lubricated linear switches, hand-tested before assembly.</div>
+            </div>
+            <div class="hero-image-cell">
+                <img src="https://images.unsplash.com/photo-1618384887929-16ec33fab9e5?w=600&h=400&fit=crop&q=80" alt="Mechanical keyboard switch close-up">
+                <div class="image-caption">Fig. 2 — Switch stem profile, POM housing</div>
+            </div>
+            <div class="hero-data-cell">
+                <div class="hero-label">Sound Profile</div>
+                <div class="data-highlight">72<span style="font-size:1.5rem">dB</span></div>
+                <div class="data-unit">At 1 meter</div>
+                <div class="data-desc">Dampened with 3.5mm poron foam and silicone gasket.</div>
+            </div>
+        </div>
+
+        <!-- Workshop Note -->
+        <div class="workshop-note">
+            <div class="note-icon">i</div>
+            <div class="note-content">
+                <h3>Made to Order — Current Lead Time: 4 Weeks</h3>
+                <p>Each Machinist board is assembled by a single craftsperson start to finish. We do not warehouse completed units. Your configuration is machined, soldered, tested, and packaged by the same pair of hands. This is not expedited. This is how it should be.</p>
+            </div>
+        </div>
+
+        <!-- Product Configurator -->
+        <div class="config-section">
+            <div class="config-main">
+                <h2>Configure Your Build</h2>
+
+                <!-- Switch Selection -->
+                <div class="config-group">
+                    <div class="config-group-title">Switch Type</div>
+                    <div class="switch-options">
+                        <div class="switch-option selected">
+                            <div class="switch-indicator"></div>
+                            <div class="switch-details">
+                                <div class="switch-name">Workshop Linear</div>
+                                <div class="switch-desc">Smooth, consistent actuation. No tactile bump, no click.</div>
+                                <div class="switch-specs">
+                                    <span><span class="dot dot-linear"></span> 55g</span>
+                                    <span>2.0mm pre-travel</span>
+                                    <span>4.0mm total</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="switch-option">
+                            <div class="switch-indicator"></div>
+                            <div class="switch-details">
+                                <div class="switch-name">Workshop Tactile</div>
+                                <div class="switch-desc">Rounded bump at actuation. Satisfying feedback without noise.</div>
+                                <div class="switch-specs">
+                                    <span><span class="dot dot-tactile"></span> 67g</span>
+                                    <span>2.0mm pre-travel</span>
+                                    <span>4.0mm total</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="switch-option">
+                            <div class="switch-indicator"></div>
+                            <div class="switch-details">
+                                <div class="switch-name">Workshop Clicky</div>
+                                <div class="switch-desc">Crisp click mechanism. Not subtle. Not apologetic.</div>
+                                <div class="switch-specs">
+                                    <span><span class="dot dot-clicky"></span> 78g</span>
+                                    <span>2.2mm pre-travel</span>
+                                    <span>4.0mm total</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Color -->
+                <div class="config-group">
+                    <div class="config-group-title">Case Finish</div>
+                    <div class="color-options">
+                        <div class="color-swatch selected swatch-workshop-red">
+                            <span class="swatch-label">Workshop Red</span>
+                        </div>
+                        <div class="color-swatch swatch-brass-gold">
+                            <span class="swatch-label">Brass Gold</span>
+                        </div>
+                        <div class="color-swatch swatch-oxford-blue">
+                            <span class="swatch-label">Oxford Blue</span>
+                        </div>
+                        <div class="color-swatch swatch-raw-umber">
+                            <span class="swatch-label">Raw Umber</span>
+                        </div>
+                        <div class="color-swatch swatch-sage-green">
+                            <span class="swatch-label">Sage Green</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layout -->
+                <div class="config-group" style="border-bottom: none;">
+                    <div class="config-group-title">Layout Variant</div>
+                    <div class="layout-options">
+                        <div class="layout-option selected">
+                            TKL
+                            <span class="layout-sub">87 Keys</span>
+                        </div>
+                        <div class="layout-option">
+                            Compact
+                            <span class="layout-sub">75 Keys</span>
+                        </div>
+                        <div class="layout-option">
+                            Full Size
+                            <span class="layout-sub">104 Keys</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Panel -->
+            <div class="order-panel">
+                <div class="order-panel-header">Order Summary</div>
+                <div class="order-panel-body">
+                    <div class="price-display">
+                        <div class="price-main">$489</div>
+                        <div class="price-note">USD, excluding shipping & import duties</div>
+                    </div>
+
+                    <div class="order-config-summary">
+                        <div class="summary-row">
+                            <span class="summary-label">Switch</span>
+                            <span class="summary-value">Workshop Linear</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Finish</span>
+                            <span class="summary-value">Workshop Red</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Layout</span>
+                            <span class="summary-value">TKL (87 Keys)</span>
+                        </div>
+                    </div>
+
+                    <div class="quantity-control">
+                        <label>Quantity</label>
+                        <button class="qty-btn">−</button>
+                        <input type="text" value="1" class="qty-input" readonly>
+                        <button class="qty-btn">+</button>
+                    </div>
+
+                    <button class="btn-primary">Add to Cart — $489</button>
+                    <button class="btn-secondary">Save Configuration</button>
+
+                    <div class="shipping-note">
+                        <strong>Free domestic shipping</strong> on orders over $400.<br>
+                        International: calculated at checkout.<br>
+                        30-day return window, unmodified units only.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Specifications -->
+        <div class="tech-specs">
+            <h2>Technical Specifications</h2>
+            <div class="specs-grid">
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Material</div>
+                    <div class="specs-cell-value">6061-T6 Aluminum</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Finish</div>
+                    <div class="specs-cell-value">Bead-blasted, Anodized</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Plate Material</div>
+                    <div class="specs-cell-value">Brass, 1.5mm</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">PCB</div>
+                    <div class="specs-cell-value">QMK/VIA Compatible</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Stabilizers</div>
+                    <div class="specs-cell-value">Durock V2, Lubed</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Keycaps</div>
+                    <div class="specs-cell-value">PBT, Dye-subbed</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Cable</div>
+                    <div class="specs-cell-value">Braided USB-C, 1.8m</div>
+                </div>
+                <div class="specs-cell">
+                    <div class="specs-cell-header">Dimensions</div>
+                    <div class="specs-cell-value">360 × 140 × 35mm</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">Click & Clack</div>
+                    <p class="footer-desc">Premium mechanical keyboards and components, assembled by hand in Portland, Oregon since 2016. We believe tools should outlast their owners.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="#">Keyboards</a></li>
+                        <li><a href="#">Switches</a></li>
+                        <li><a href="#">Keycaps</a></li>
+                        <li><a href="#">Accessories</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">Our Workshop</a></li>
+                        <li><a href="#">Journal</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Shipping</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">Warranty</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2024 Click & Clack Workshop LLC. All rights reserved.</span>
+                <span>Portland, Oregon — Est. 2016</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple interactivity for demo purposes
+        document.querySelectorAll('.switch-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.switch-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        document.querySelectorAll('.color-swatch').forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        document.querySelectorAll('.layout-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.layout-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

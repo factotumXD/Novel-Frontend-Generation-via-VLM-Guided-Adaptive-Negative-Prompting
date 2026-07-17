@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click & Clack | The Acoustic Keyboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a0a0c;
+            --bg-surface: #121216;
+            --bg-elevated: #1c1c22;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8a8a95;
+            --text-muted: #5a5a65;
+            --accent-cyan: #00f0ff;
+            --accent-cyan-dim: rgba(0, 240, 255, 0.1);
+            --accent-amber: #ffaa00;
+            --accent-amber-dim: rgba(255, 170, 0, 0.15);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 4vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, var(--bg-deep), transparent);
+            pointer-events: none;
+        }
+
+        nav > * {
+            pointer-events: auto;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-cyan);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.9); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent-cyan);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .cart-btn:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px var(--accent-cyan-dim);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 6rem 4vw 4rem;
+        }
+
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .hero-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.2s forwards;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 700;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.4s forwards;
+        }
+
+        .hero h1 span {
+            display: block;
+            font-weight: 300;
+            font-size: 0.5em;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.6s forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.8s forwards;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--bg-deep);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 30px var(--accent-cyan-dim);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Specimen Section */
+        .specimen {
+            padding: 8rem 4vw;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent-amber);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        /* Keyboard Display */
+        .keyboard-showcase {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .keyboard-frame {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .keyboard-frame::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, var(--accent-cyan-dim), transparent 60%);
+            pointer-events: none;
+        }
+
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .key {
+            aspect-ratio: 1;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .key::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-cyan);
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .key:hover::after,
+        .key.active::after {
+            opacity: 0.15;
+        }
+
+        .key:hover,
+        .key.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 12px var(--accent-cyan-dim);
+            color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        .key-wide {
+            grid-column: span 2;
+        }
+
+        .key-space {
+            grid-column: span 6;
+        }
+
+        .key-label {
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Switch Lab */
+        .switch-lab {
+            padding: 8rem 4vw;
+            background: var(--bg-surface);
+        }
+
+        .lab-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .lab-visual {
+            position: relative;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .switch-anatomy {
+            width: 200px;
+            height: 200px;
+            position: relative;
+        }
+
+        .switch-part {
+            position: absolute;
+            border-radius: 8px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .switch-housing {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2a2a35, #1a1a22);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .switch-stem {
+            width: 60%;
+            height: 40%;
+            top: 10%;
+            left: 20%;
+            background: linear-gradient(135deg, #3a3a45, #2a2a35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .switch-spring {
+            width: 40%;
+            height: 30%;
+            top: 50%;
+            left: 30%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 4px,
+                var(--accent-amber) 4px,
+                var(--accent-amber) 6px
+            );
+            opacity: 0.6;
+        }
+
+        .switch-pressed .switch-stem {
+            transform: translateY(20%);
+        }
+
+        .lab-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .switch-type-selector {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-elevated);
+            padding: 0.5rem;
+            border-radius: 12px;
+        }
+
+        .switch-type-btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .switch-type-btn.active {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .switch-specs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .spec-card {
+            background: var(--bg-elevated);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .spec-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .spec-unit {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Configurator */
+        .configurator {
+            padding: 8rem 4vw;
+        }
+
+        .config-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .config-preview {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 3rem;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        .config-keyboard {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .config-options {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .config-group {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .config-group-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .option-item:hover {
+            background: var(--bg-surface);
+        }
+
+        .option-item.selected {
+            background: var(--accent-cyan-dim);
+            border-color: var(--accent-cyan);
+        }
+
+        .option-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .option-info {
+            flex: 1;
+        }
+
+        .option-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .option-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .option-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+        }
+
+        .config-summary {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .summary-row.total .price {
+            color: var(--accent-cyan);
+        }
+
+        .add-to-cart {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: var(--text-primary);
+            color: var(--bg-deep);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 4vw;
+            border-top: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .footer-tagline {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        .footer-copy {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .lab-container {
+                grid-template-columns: 1fr;
+            }
+
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .keyboard-grid {
+                gap: 0.3rem;
+            }
+
+            .key {
+                font-size: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Click & Clack</div>
+        <ul class="nav-links">
+            <li><a href="#keyboards">Keyboards</a></li>
+            <li><a href="#switches">Switches</a></li>
+            <li><a href="#configurator">Configurator</a></li>
+            <li><a href="#community">Community</a></li>
+        </ul>
+        <button class="cart-btn" aria-label="Cart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+        </button>
+    </nav>
+
+    <section class="hero">
+        <canvas class="hero-canvas" id="heroCanvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-tag">Acoustic Precision Instruments</div>
+            <h1>
+                Feel Every
+                <span>Millimeter</span>
+            </h1>
+            <p class="hero-desc">
+                Mechanical keyboards engineered for those who hear the difference. 
+                Where tactile feedback meets acoustic perfection.
+            </p>
+            <div class="hero-actions">
+                <a href="#configurator" class="btn btn-primary">Build Your Board</a>
+                <a href="#keyboards" class="btn btn-ghost">Explore Collection</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="specimen" id="keyboards">
+        <div class="section-header">
+            <div class="section-label">The Collection</div>
+            <h2 class="section-title">Acoustic Reference Series</h2>
+        </div>
+        <div class="keyboard-showcase">
+            <div class="keyboard-frame">
+                <div class="keyboard-grid" id="keyboardGrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="switch-lab" id="switches">
+        <div class="lab-container">
+            <div class="lab-visual">
+                <div class="switch-anatomy" id="switchAnatomy">
+                    <div class="switch-part switch-housing"></div>
+                    <div class="switch-part switch-spring"></div>
+                    <div class="switch-part switch-stem"></div>
+                </div>
+            </div>
+            <div class="lab-controls">
+                <div>
+                    <div class="section-label" style="text-align: left; margin-bottom: 1rem;">Switch Laboratory</div>
+                    <h2 class="section-title" style="text-align: left; margin-bottom: 2rem;">Test the Feel</h2>
+                </div>
+                <div class="switch-type-selector">
+                    <button class="switch-type-btn active" data-type="linear">Linear</button>
+                    <button class="switch-type-btn" data-type="tactile">Tactile</button>
+                    <button class="switch-type-btn" data-type="clicky">Clicky</button>
+                </div>
+                <div class="switch-specs" id="switchSpecs">
+                    <div class="spec-card">
+                        <div class="spec-label">Actuation Force</div>
+                        <div class="spec-value">45 <span class="spec-unit">gf</span></div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Travel Distance</div>
+                        <div class="spec-value">4.0 <span class="spec-unit">mm</span></div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Bottom Out</div>
+                        <div class="spec-value">60 <span class="spec-unit">gf</span></div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Pre-travel</div>
+                        <div class="spec-value">2.0 <span class="spec-unit">mm</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="configurator" id="configurator">
+        <div class="config-container">
+            <div class="section-header">
+                <div class="section-label">Configurator</div>
+                <h2 class="section-title">Build Your Acoustic</h2>
+            </div>
+            <div class="config-grid">
+                <div class="config-preview">
+                    <div class="config-keyboard" id="configKeyboard"></div>
+                </div>
+                <div class="config-options">
+                    <div class="config-group">
+                        <div class="config-group-title">Case Material</div>
+                        <div class="option-list" id="caseOptions"></div>
+                    </div>
+                    <div class="config-group">
+                        <div class="config-group-title">Switch Type</div>
+                        <div class="option-list" id="switchOptions"></div>
+                    </div>
+                    <div class="config-group">
+                        <div class="config-group-title">Keycap Profile</div>
+                        <div class="option-list" id="keycapOptions"></div>
+                    </div>
+                    <div class="config-summary">
+                        <div class="summary-row">
+                            <span>Base Price</span>
+                            <span id="basePrice">$299</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Options</span>
+                            <span id="optionsPrice">$0</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span class="price" id="totalPrice">$299</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">Click & Clack</div>
+            <p class="footer-tagline">Precision instruments for discerning typists</p>
+            <ul class="footer-links">
+                <li><a href="#">About</a></li>
+                <li><a href="#">Support</a></li>
+                <li><a href="#">Shipping</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+            <p class="footer-copy">© 2024 Click & Clack. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Hero Canvas Animation
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const waves = [];
+        const waveCount = 5;
+
+        for (let i = 0; i < waveCount; i++) {
+            waves.push({
+                offset: (i / waveCount) * Math.PI * 2,
+                amplitude: 30 + Math.random() * 40,
+                frequency: 0.002 + Math.random() * 0.003,
+                speed: 0.01 + Math.random() * 0.02,
+                y: 0.3 + (i / waveCount) * 0.4
+            });
+        }
+
+        let time = 0;
+
+        function drawWave() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            time += 0.016;
+
+            waves.forEach((wave, index) => {
+                ctx.beginPath();
+                ctx.strokeStyle = index % 2 === 0 ? 'rgba(0, 240, 255, 0.15)' : 'rgba(255, 170, 0, 0.1)';
+                ctx.lineWidth = 1;
+
+                for (let x = 0; x < canvas.width; x += 2) {
+                    const y = canvas.height * wave.y + 
+                        Math.sin(x * wave.frequency + time * wave.speed + wave.offset) * wave.amplitude +
+                        Math.sin(x * wave.frequency * 2 + time * wave.speed * 1.5) * wave.amplitude * 0.3;
+                    
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            });
+
+            animationId = requestAnimationFrame(drawWave);
+        }
+        drawWave();
+
+        // Keyboard Grid Generation
+        const keyboardGrid = document.getElementById('keyboardGrid');
+        const keyLayout = [
+            ['Esc', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+            ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', ''],
+            ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+            ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift2'],
+            ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl2']
+        ];
+
+        keyLayout.forEach(row => {
+            row.forEach(key => {
+                const keyEl = document.createElement('div');
+                keyEl.className = 'key';
+                
+                if (key === 'Backspace' || key === 'Enter' || key === 'Shift' || key === 'Shift2') {
+                    keyEl.classList.add('key-wide');
+                } else if (key === 'Caps') {
+                    keyEl.classList.add('key-wide');
+                } else if (key === 'Tab') {
+                    keyEl.classList.add('key-wide');
+                } else if (key === 'Space') {
+                    keyEl.classList.add('key-space');
+                } else if (key === 'Ctrl' || key === 'Ctrl2') {
+                    keyEl.classList.add('key-wide');
+                } else if (key === 'Alt' || key === 'Fn' || key === 'Win') {
+                    keyEl.classList.add('key-wide');
+                }
+
+                keyEl.innerHTML = `<span class="key-label">${key.replace('2', '')}</span>`;
+                keyboardGrid.appendChild(keyEl);
+
+                // Ripple effect on click
+                keyEl.addEventListener('click', () => {
+                    keyEl.classList.add('active');
+                    setTimeout(() => keyEl.classList.remove('active'), 200);
+                });
+            });
+        });
+
+        // Switch Lab
+        const switchTypes = document.querySelectorAll('.switch-type-btn');
+        const switchAnatomy = document.getElementById('switchAnatomy');
+        const switchSpecs = document.getElementById('switchSpecs');
+
+        const switchData = {
+            linear: {
+                force: '45',
+                travel: '4.0',
+                bottom: '60',
+                pre: '2.0'
+            },
+            tactile: {
+                force: '55',
+                travel: '3.8',
+                bottom: '65',
+                pre: '1.8'
+            },
+            clicky: {
+                force: '60',
+                travel: '4.0',
+                bottom: '70',
+                pre: '2.2'
+            }
+        };
+
+        switchTypes.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTypes.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const type = btn.dataset.type;
+                const data = switchData[type];
+
+                // Animate switch press
+                switchAnatomy.classList.add('switch-pressed');
+                setTimeout(() => switchAnatomy.classList.remove('switch-pressed'), 300);
+
+                // Update specs
+                const values = switchSpecs.querySelectorAll('.spec-value');
+                values[0].innerHTML = `${data.force} <span class="spec-unit">gf</span>`;
+                values[1].innerHTML = `${data.travel} <span class="spec-unit">mm</span>`;
+                values[2].innerHTML = `${data.bottom} <span class="spec-unit">gf</span>`;
+                values[3].innerHTML = `${data.pre} <span class="spec-unit">mm</span>`;
+            });
+        });
+
+        // Configurator
+        const configOptions = {
+            case: [
+                { name: 'Anodized Aluminum', desc: 'Midnight Black', price: 0, color: '#1a1a22' },
+                { name: 'Brass', desc: 'Raw machined', price: 120, color: '#b5a642' },
+                { name: 'Polycarbonate', desc: 'Frosted', price: 40, color: '#e8e8f0' }
+            ],
+            switch: [
+                { name: 'Cherry MX Red', desc: 'Linear, 45g', price: 0, color: '#ff4444' },
+                { name: 'NovelKeys Cream', desc: 'Linear, 55g', price: 35, color: '#f5f5dc' },
+                { name: 'Zealios V2', desc: 'Tactile, 67g', price: 55, color: '#9b59b6' }
+            ],
+            keycap: [
+                { name: 'GMK White on Black', desc: 'ABS Doubleshot', price: 0, color: '#2a2a35' },
+                { name: 'ePBT Cool Kids', desc: 'PBT Dye-sub', price: 45, color: '#87ceeb' },
+                { name: 'GMK Botanical', desc: 'ABS Doubleshot', price: 85, color: '#90ee90' }
+            ]
+        };
+
+        let selectedOptions = {
+            case: 0,
+            switch: 0,
+            keycap: 0
+        };
+
+        function createOptionList(type, containerId, options) {
+            const container = document.getElementById(containerId);
+            options.forEach((opt, index) => {
+                const item = document.createElement('div');
+                item.className = `option-item ${index === 0 ? 'selected' : ''}`;
+                item.innerHTML = `
+                    <div class="option-swatch" style="background: ${opt.color}"></div>
+                    <div class="option-info">
+                        <div class="option-name">${opt.name}</div>
+                        <div class="option-desc">${opt.desc}</div>
+                    </div>
+                    <div class="option-price">${opt.price > 0 ? '+$' + opt.price : 'Included'}</div>
+                `;
+                item.addEventListener('click', () => {
+                    container.querySelectorAll('.option-item').forEach(i => i.classList.remove('selected'));
+                    item.classList.add('selected');
+                    selectedOptions[type] = index;
+                    updateTotal();
+                });
+                container.appendChild(item);
+            });
+        }
+
+        createOptionList('case', 'caseOptions', configOptions.case);
+        createOptionList('switch', 'switchOptions', configOptions.switch);
+        createOptionList('keycap', 'keycapOptions', configOptions.keycap);
+
+        function updateTotal() {
+            const basePrice = 299;
+            let optionsPrice = 0;
+            
+            optionsPrice += configOptions.case[selectedOptions.case].price;
+            optionsPrice += configOptions.switch[selectedOptions.switch].price;
+            optionsPrice += configOptions.keycap[selectedOptions.keycap].price;
+
+            document.getElementById('basePrice').textContent = '$' + basePrice;
+            document.getElementById('optionsPrice').textContent = optionsPrice > 0 ? '+$' + optionsPrice : '$0';
+            document.getElementById('totalPrice').textContent = '$' + (basePrice + optionsPrice);
+        }
+
+        updateTotal();
+
+        // Config keyboard preview
+        const configKeyboard = document.getElementById('configKeyboard');
+        configKeyboard.innerHTML = `
+            <svg viewBox="0 0 800 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="780" height="280" rx="12" fill="#1c1c22" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                ${generateKeys()}
+            </svg>
+        `;
+
+        function generateKeys() {
+            let keys = '';
+            const keyWidth = 45;
+            const keyHeight = 45;
+            const gap = 5;
+            const startX = 25;
+            const startY = 25;
+
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 16; col++) {
+                    const x = startX + col * (keyWidth + gap);
+                    const y = startY + row * (keyHeight + gap);
+                    
+                    if (row === 4 && col > 5 && col < 10) continue; // Space bar area
+                    
+                    const width = (row === 4 && col === 5) ? keyWidth * 6 + gap * 5 : keyWidth;
+                    
+                    keys += `<rect x="${x}" y="${y}" width="${width}" height="${keyHeight}" rx="4" fill="#2a2a35" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+                }
+            }
+            return keys;
+        }
+    </script>
+</body>
+</html>

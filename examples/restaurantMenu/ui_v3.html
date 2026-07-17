@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Petit Bistro — Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1816;
+      --surface: #242220;
+      --accent: #e85d3f;
+      --text-primary: #f5f0e8;
+      --text-secondary: #b8b0a6;
+      --border: #3a3632;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background-color: var(--surface);
+      padding: 48px 32px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 48px;
+      font-weight: 600;
+    }
+
+    .category-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .category-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .category-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255,255,255,0.03);
+    }
+
+    .category-btn.active {
+      color: var(--text-primary);
+      border-left-color: var(--accent);
+      background-color: rgba(232, 93, 63, 0.08);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-footer p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 48px 56px;
+    }
+
+    .section-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Menu Items - Horizontal Rows */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+      transition: background-color 0.2s ease;
+    }
+
+    .menu-item:first-child {
+      border-top: none;
+    }
+
+    .menu-item:hover {
+      background-color: rgba(255,255,255,0.015);
+    }
+
+    .item-info {
+      flex: 1;
+      padding-right: 40px;
+    }
+
+    .item-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .item-dots {
+      flex: 1;
+      border-bottom: 1px dotted var(--border);
+      height: 1px;
+      position: relative;
+      top: -4px;
+    }
+
+    .item-price {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .item-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      max-width: 560px;
+    }
+
+    .item-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .meta-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+    }
+
+    .meta-tag.highlight {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 24px;
+      }
+      .category-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+      }
+      .category-btn {
+        white-space: nowrap;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+      }
+      .category-btn.active {
+        border-left-color: transparent;
+        border-bottom-color: var(--accent);
+      }
+      .main-content {
+        padding: 32px 24px;
+      }
+      .item-dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">Le Petit Bistro</div>
+      <div class="tagline">Est. 1987</div>
+      <nav class="category-nav">
+        <button class="category-btn active">Starters</button>
+        <button class="category-btn">Mains</button>
+        <button class="category-btn">From the Sea</button>
+        <button class="category-btn">Sides</button>
+        <button class="category-btn">Desserts</button>
+        <button class="category-btn">Wines</button>
+      </nav>
+      <div class="sidebar-footer">
+        <p>42 Rue de la Paix<br>Paris 75002<br><br>Open Tue — Sun<br>7pm until late</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="section-header">
+        <h2>Starters</h2>
+        <p>Small plates to awaken the palate, crafted with seasonal produce from the Île-de-France region.</p>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Soupe à l'Oignon</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€14</span>
+            </div>
+            <p class="item-desc">Caramelized onion soup slow-simmered in beef stock, finished with Gruyère croûte and a hint of thyme.</p>
+            <div class="item-meta">
+              <span class="meta-tag">Vegetarian</span>
+              <span class="meta-tag highlight">Chef's Choice</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Escargots de Bourgogne</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€18</span>
+            </div>
+            <p class="item-desc">Half dozen Burgundy snails baked in garlic-parsley butter, served with crusty sourdough.</p>
+            <div class="item-meta">
+              <span class="meta-tag">Classic</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Tartare de Saumon</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€22</span>
+            </div>
+            <p class="item-desc">Hand-chopped Atlantic salmon with shallots, capers, dill crème fraîche, and toasted rye.</p>
+            <div class="item-meta">
+              <span class="meta-tag">Raw</span>
+              <span class="meta-tag">Dairy</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Foie Gras au Torchon</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€28</span>
+            </div>
+            <p class="item-desc">House-cured duck foie gras with fig compote, toasted brioche, and aged balsamic reduction.</p>
+            <div class="item-meta">
+              <span class="meta-tag highlight">Seasonal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Salade Lyonnaise</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€16</span>
+            </div>
+            <p class="item-desc">Frisée lettuce with lardons, poached farm egg, croutons, and warm Dijon vinaigrette.</p>
+            <div class="item-meta">
+              <span class="meta-tag">Contains Pork</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-info">
+            <div class="item-header">
+              <span class="item-name">Gougères</span>
+              <span class="item-dots"></span>
+              <span class="item-price">€12</span>
+            </div>
+            <p class="item-desc">Warm cheese puffs made with aged Comté, served with black pepper and fleur de sel.</p>
+            <div class="item-meta">
+              <span class="meta-tag">Vegetarian</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

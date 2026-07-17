@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABYSSAL | Deep Sea Dining</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --abyss: #02040a;
+            --deep: #05101a;
+            --water: #0a1f2e;
+            --surf: #1a3a4a;
+            --foam: #4ecdc4;
+            --plankton: #a8e6cf;
+            --ink: #0a0a0a;
+            --glass: rgba(10, 31, 46, 0.4);
+            --glow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--abyss);
+            color: var(--plankton);
+            font-family: 'Cormorant Garamond', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: crosshair;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, var(--abyss) 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 6rem;
+            position: relative;
+        }
+
+        .depth-meter {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.5em;
+            color: var(--surf);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            background: linear-gradient(180deg, var(--plankton) 0%, var(--foam) 50%, var(--surf) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(78, 205, 196, 0.2));
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--surf);
+            margin-top: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .sonar-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .sonar-btn {
+            background: transparent;
+            border: 1px solid var(--surf);
+            color: var(--plankton);
+            padding: 0.6rem 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sonar-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--foam);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            opacity: 0.1;
+        }
+
+        .sonar-btn:hover::before,
+        .sonar-btn.active::before {
+            width: 200%;
+            height: 200%;
+        }
+
+        .sonar-btn:hover,
+        .sonar-btn.active {
+            border-color: var(--foam);
+            color: var(--abyss);
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .sonar-btn.active {
+            background: var(--foam);
+        }
+
+        .menu-zone {
+            position: relative;
+            min-height: 60vh;
+        }
+
+        .depth-layer {
+            position: relative;
+            margin-bottom: 4rem;
+        }
+
+        .depth-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--surf);
+            margin-bottom: 2rem;
+            padding-left: 1rem;
+            border-left: 2px solid var(--surf);
+        }
+
+        .organism-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .organism {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(78, 205, 196, 0.1);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        .organism::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(78, 205, 196, 0.15) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .organism:hover::before {
+            opacity: 1;
+        }
+
+        .organism:hover {
+            border-color: rgba(78, 205, 196, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(78, 205, 196, 0.1);
+        }
+
+        .organism-glow {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--foam);
+            box-shadow: 0 0 10px var(--foam), 0 0 20px var(--foam);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        .organism-id {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--surf);
+            letter-spacing: 0.2em;
+            margin-bottom: 0.5rem;
+        }
+
+        .organism-name {
+            font-size: 1.6rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .organism-latin {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--surf);
+            margin-bottom: 1rem;
+        }
+
+        .organism-desc {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(168, 230, 207, 0.7);
+            margin-bottom: 1.5rem;
+        }
+
+        .organism-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .organism-depth {
+            color: var(--surf);
+        }
+
+        .organism-price {
+            color: var(--foam);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .specimen-tag {
+            display: inline-block;
+            border: 1px solid var(--surf);
+            padding: 0.2rem 0.6rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--surf);
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 6rem;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(78, 205, 196, 0.1);
+        }
+
+        .coordinates {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--surf);
+            letter-spacing: 0.2em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 2rem 1rem;
+            }
+            .organism-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+    <div class="vignette"></div>
+
+    <div class="content">
+        <header>
+            <div class="depth-meter">Depth: 3,800m // Pressure: 380 atm</div>
+            <h1>ABYSSAL</h1>
+            <p class="subtitle">A cuisine from the unseen world</p>
+        </header>
+
+        <nav class="sonar-controls">
+            <button class="sonar-btn active" data-filter="all">All Signals</button>
+            <button class="sonar-btn" data-filter="crustacean">Crustaceans</button>
+            <button class="sonar-btn" data-filter="cephalopod">Cephalopods</button>
+            <button class="sonar-btn" data-filter="pelagic">Pelagic</button>
+            <button class="sonar-btn" data-filter="benthic">Benthic</button>
+        </nav>
+
+        <main class="menu-zone">
+            <section class="depth-layer" data-category="crustacean">
+                <div class="depth-label">Zone: Hadal Trench // Crustacean Signals</div>
+                <div class="organism-grid">
+                    <article class="organism" data-category="crustacean">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-001</div>
+                        <h3 class="organism-name">Phantom Claw</h3>
+                        <p class="organism-latin">Nephropsis phantasma</p>
+                        <p class="organism-desc">Caught at 2,400m where light has never reached. The flesh carries the mineral memory of hydrothermal vents, served raw with fermented kelp ash and black lime.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 2,400m</span>
+                            <span class="organism-price">€48</span>
+                        </div>
+                        <span class="specimen-tag">Raw</span>
+                    </article>
+
+                    <article class="organism" data-category="crustacean">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-002</div>
+                        <h3 class="organism-name">Abyssal King</h3>
+                        <p class="organism-latin">Paralomis abyssalis</p>
+                        <p class="organism-desc">A king crab variant with legs spanning half a meter. Steamed in its own shell with a reduction of its own roe and deep-sea brine.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 1,800m</span>
+                            <span class="organism-price">€85</span>
+                        </div>
+                        <span class="specimen-tag">Signature</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="depth-layer" data-category="cephalopod">
+                <div class="depth-label">Zone: Midnight // Cephalopod Signals</div>
+                <div class="organism-grid">
+                    <article class="organism" data-category="cephalopod">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-003</div>
+                        <h3 class="organism-name">Glass Squid</h3>
+                        <p class="organism-latin">Cranchia scabra</p>
+                        <p class="organism-desc">Transparent flesh reveals the architecture of its own nervous system. Served as a consommé that shifts from clear to opalescent as you drink.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 1,200m</span>
+                            <span class="organism-price">€62</span>
+                        </div>
+                        <span class="specimen-tag">Experience</span>
+                    </article>
+
+                    <article class="organism" data-category="cephalopod">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-004</div>
+                        <h3 class="organism-name">Dumbo Ear</h3>
+                        <p class="organism-latin">Grimpoteuthis</p>
+                        <p class="organism-desc">Named for its ear-like fins. The mantle is cured in sea salt for 48 hours, then torched tableside. Paired with bioluminescent plankton butter.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 3,000m</span>
+                            <span class="organism-price">€55</span>
+                        </div>
+                        <span class="specimen-tag">Tableside</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="depth-layer" data-category="pelagic">
+                <div class="depth-label">Zone: Pelagic Open // Drifting Signals</div>
+                <div class="organism-grid">
+                    <article class="organism" data-category="pelagic">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-005</div>
+                        <h3 class="organism-name">Barreleye</h3>
+                        <p class="organism-latin">Macropinna microstoma</p>
+                        <p class="organism-desc">Its transparent cranium filters light. We honor this with a dish of crystal-clear fish gelée, containing a single preserved eye of exceptional umami.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 600m</span>
+                            <span class="organism-price">€72</span>
+                        </div>
+                        <span class="specimen-tag">Limited</span>
+                    </article>
+
+                    <article class="organism" data-category="pelagic">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-006</div>
+                        <h3 class="organism-name">Fangtooth</h3>
+                        <p class="organism-latin">Anoplogaster cornuta</p>
+                        <p class="organism-desc">A fearsome appearance hides delicate white flesh. Pan-seared in smoked whale oil with a crust of dehydrated phytoplankton.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 5,000m</span>
+                            <span class="organism-price">€58</span>
+                        </div>
+                        <span class="specimen-tag">Chef's Choice</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="depth-layer" data-category="benthic">
+                <div class="depth-label">Zone: Seafloor // Benthic Signals</div>
+                <div class="organism-grid">
+                    <article class="organism" data-category="benthic">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-007</div>
+                        <h3 class="organism-name">Hagfish Slime</h3>
+                        <p class="organism-latin">Myxini glutinosa</p>
+                        <p class="organism-desc">Not a slime but a texture. The hagfish is line-caught and its protein matrix extracted to create a savory foam that melts into warm dashi.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 800m</span>
+                            <span class="organism-price">€45</span>
+                        </div>
+                        <span class="specimen-tag">Experimental</span>
+                    </article>
+
+                    <article class="organism" data-category="benthic">
+                        <div class="organism-glow"></div>
+                        <div class="organism-id">SPEC-008</div>
+                        <h3 class="organism-name">Giant Isopod</h3>
+                        <p class="organism-latin">Bathynomus giganteus</p>
+                        <p class="organism-desc">A prehistoric relative of the pillbug, grown to the size of a football. Roasted whole and cracked at the table. The meat is sweet, like langoustine.</p>
+                        <div class="organism-meta">
+                            <span class="organism-depth">Depth: 2,100m</span>
+                            <span class="organism-price">€90</span>
+                        </div>
+                        <span class="specimen-tag">Theatrical</span>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p class="coordinates">LAT 35°42'N // LON 140°52'W // MARIANA TRENCH EXPEDITION</p>
+        </footer>
+    </div>
+
+    <script>
+        // Canvas particle system for bioluminescent effect
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: 0, y: 0 };
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.pulse = Math.random() * Math.PI * 2;
+                this.pulseSpeed = Math.random() * 0.02 + 0.01;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.pulse += this.pulseSpeed;
+
+                // Mouse interaction
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 150) {
+                    this.x -= dx * 0.01;
+                    this.y -= dy * 0.01;
+                }
+
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                const pulseOpacity = this.opacity * (0.5 + 0.5 * Math.sin(this.pulse));
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(78, 205, 196, ${pulseOpacity})`;
+                ctx.fill();
+
+                // Glow
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(78, 205, 196, ${pulseOpacity * 0.1})`;
+                ctx.fill();
+            }
+        }
+
+        // Initialize particles
+        for (let i = 0; i < 100; i++) {
+            particles.push(new Particle());
+        }
+
+        // Mouse tracking
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connecting lines for nearby particles
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(78, 205, 196, ${0.05 * (1 - dist / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Filter functionality
+        const filterBtns = document.querySelectorAll('.sonar-btn');
+        const depthLayers = document.querySelectorAll('.depth-layer');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+
+                // Update active button
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Filter layers
+                depthLayers.forEach(layer => {
+                    const category = layer.dataset.category;
+                    if (filter === 'all' || category === filter) {
+                        layer.classList.remove('hidden');
+                        layer.style.opacity = '0';
+                        layer.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            layer.style.transition = 'all 0.6s ease';
+                            layer.style.opacity = '1';
+                            layer.style.transform = 'translateY(0)';
+                        }, 50);
+                    } else {
+                        layer.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Organism hover effect - track mouse position for radial gradient
+        document.querySelectorAll('.organism').forEach(org => {
+            org.addEventListener('mousemove', (e) => {
+                const rect = org.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                org.style.setProperty('--mouse-x', x + '%');
+                org.style.setProperty('--mouse-y', y + '%');
+            });
+        });
+    </script>
+</body>
+</html>

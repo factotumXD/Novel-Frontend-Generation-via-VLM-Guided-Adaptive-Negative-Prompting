@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio — J. Vance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #1a0b2e;
+            --void-light: #2d1b4e;
+            --magenta: #ff00a0;
+            --magenta-dim: #cc0080;
+            --lime: #ccff00;
+            --lime-dim: #99cc00;
+            --white: #f0e6ff;
+            --gray: #8b7aa8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--void);
+            color: var(--white);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 2rem 4vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(26, 11, 46, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 4vw;
+            border-bottom: 1px solid var(--void-light);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--lime);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--magenta);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 0 4vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--magenta);
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--magenta);
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title span {
+            color: var(--lime);
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 480px;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--lime);
+            color: var(--void);
+            text-decoration: none;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hero-cta:hover {
+            background: var(--white);
+            transform: translateX(4px);
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 100%;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Geometric composition instead of polaroid frames */
+        .geo-blob {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, var(--magenta) 0%, var(--void-light) 100%);
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            opacity: 0.8;
+            animation: blobMorph 8s ease-in-out infinite;
+        }
+
+        .geo-ring {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 3px solid var(--lime);
+            border-radius: 50%;
+            animation: ringPulse 4s ease-in-out infinite;
+        }
+
+        .geo-triangle {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-bottom: 140px solid rgba(204, 255, 0, 0.3);
+            animation: triangleSpin 12s linear infinite;
+        }
+
+        @keyframes blobMorph {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg); }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: rotate(180deg); }
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+
+        @keyframes triangleSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Work Section - Horizontal filmstrip */
+        .work-section {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            padding: 0 4vw;
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--magenta);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .filmstrip {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filmstrip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .film-item {
+            flex: 0 0 85vw;
+            max-width: 900px;
+            min-height: 500px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            scroll-snap-align: start;
+            border-left: 1px solid var(--void-light);
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        .film-item:hover {
+            background: var(--void-light);
+        }
+
+        .film-item:first-child {
+            margin-left: 4vw;
+        }
+
+        .film-item:last-child {
+            margin-right: 4vw;
+        }
+
+        .film-number {
+            font-size: 6rem;
+            font-weight: 700;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--gray);
+            line-height: 1;
+            margin-bottom: 2rem;
+        }
+
+        .film-title {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .film-desc {
+            color: var(--gray);
+            font-size: 0.95rem;
+            max-width: 500px;
+            margin-bottom: 1.5rem;
+        }
+
+        .film-meta {
+            font-size: 0.8rem;
+            color: var(--lime);
+            letter-spacing: 0.05em;
+        }
+
+        .film-nav {
+            display: flex;
+            gap: 1rem;
+            padding: 0 4vw;
+            margin-top: 2rem;
+        }
+
+        .film-nav button {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--gray);
+            background: transparent;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .film-nav button:hover {
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 8rem 4vw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .about-visual {
+            position: relative;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-template-rows: repeat(6, 60px);
+            gap: 8px;
+        }
+
+        .grid-cell {
+            background: var(--void-light);
+            transition: all 0.3s ease;
+        }
+
+        .grid-cell.active {
+            background: var(--magenta);
+        }
+
+        .grid-cell.lime {
+            background: var(--lime);
+        }
+
+        .about-text .section-label {
+            margin-bottom: 1rem;
+        }
+
+        .about-text .section-title {
+            margin-bottom: 2rem;
+        }
+
+        .about-paragraph {
+            color: var(--gray);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--void-light);
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--lime);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item p {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            padding: 8rem 4vw;
+            background: var(--void-light);
+        }
+
+        .contact-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-info .section-label {
+            margin-bottom: 1rem;
+        }
+
+        .contact-info .section-title {
+            margin-bottom: 2rem;
+        }
+
+        .contact-email {
+            font-size: 1.5rem;
+            color: var(--lime);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 3rem;
+            transition: color 0.3s ease;
+        }
+
+        .contact-email:hover {
+            color: var(--white);
+        }
+
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .social-links a::before {
+            content: '';
+            display: block;
+            width: 30px;
+            height: 1px;
+            background: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--white);
+        }
+
+        .social-links a:hover::before {
+            width: 50px;
+            background: var(--magenta);
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gray);
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--magenta);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 1rem;
+            left: 0;
+            color: var(--gray);
+            font-size: 0.85rem;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label,
+        .form-group textarea:focus + label,
+        .form-group textarea:not(:placeholder-shown) + label {
+            top: -0.5rem;
+            font-size: 0.7rem;
+            color: var(--magenta);
+        }
+
+        .submit-btn {
+            align-self: flex-start;
+            background: var(--magenta);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--lime);
+            color: var(--void);
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 4vw;
+            text-align: center;
+            border-top: 1px solid var(--void-light);
+        }
+
+        footer p {
+            color: var(--gray);
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 6rem;
+            }
+
+            .hero-visual {
+                min-height: 300px;
+                order: -1;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .about-section,
+            .contact-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .about-visual {
+                height: 300px;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+                gap: 2rem;
+            }
+
+            .film-item {
+                flex: 0 0 95vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav id="navbar">
+        <div class="logo">J. Vance</div>
+        <ul class="nav-links">
+            <li><a href="#work">Work</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-label">Creative Developer</div>
+            <h1 class="hero-title">Building digital experiences that <span>resonate</span></h1>
+            <p class="hero-desc">I craft interactive systems and interfaces at the intersection of design and engineering. Currently focused on WebGL experiments and design tooling.</p>
+            <a href="#contact" class="hero-cta">
+                Start a project
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8h10M10 5l3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+        <div class="hero-visual">
+            <div class="geo-blob"></div>
+            <div class="geo-ring"></div>
+            <div class="geo-triangle"></div>
+        </div>
+    </section>
+
+    <section class="work-section" id="work">
+        <div class="section-header">
+            <div class="section-label">Selected Work</div>
+            <h2 class="section-title">Projects</h2>
+        </div>
+        <div class="filmstrip" id="filmstrip">
+            <div class="film-item">
+                <div>
+                    <div class="film-number">01</div>
+                    <h3 class="film-title">Meridian Audio Platform</h3>
+                    <p class="film-desc">An immersive spatial audio experience built with Web Audio API and Three.js. Features real-time waveform visualization and collaborative listening rooms.</p>
+                    <p class="film-meta">WebGL, Web Audio, Node.js</p>
+                </div>
+            </div>
+            <div class="film-item">
+                <div>
+                    <div class="film-number">02</div>
+                    <h3 class="film-title">Kinetic Type Generator</h3>
+                    <p class="film-desc">A browser-based tool for creating algorithmic typography animations. Exported animations power digital signage across 40+ retail locations.</p>
+                    <p class="film-meta">Canvas API, Rust/WASM, React</p>
+                </div>
+            </div>
+            <div class="film-item">
+                <div>
+                    <div class="film-number">03</div>
+                    <h3 class="film-title">Archive Protocol</h3>
+                    <p class="film-desc">Decentralized storage interface for cultural institutions. Designed the interaction model and built the frontend for browsing 2M+ archived assets.</p>
+                    <p class="film-meta">IPFS, Svelte, D3.js</p>
+                </div>
+            </div>
+            <div class="film-item">
+                <div>
+                    <div class="film-number">04</div>
+                    <h3 class="film-title">Neural Canvas</h3>
+                    <p class="film-desc">Real-time style transfer application running entirely in the browser. Achieved 30fps on mobile devices through custom shader optimization.</p>
+                    <p class="film-meta">TensorFlow.js, WebGL, Workers</p>
+                </div>
+            </div>
+        </div>
+        <div class="film-nav">
+            <button onclick="scrollFilm(-1)" aria-label="Previous project">←</button>
+            <button onclick="scrollFilm(1)" aria-label="Next project">→</button>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-visual">
+            <div class="about-grid" id="aboutGrid"></div>
+        </div>
+        <div class="about-text">
+            <div class="section-label">About</div>
+            <h2 class="section-title">Process over pattern</h2>
+            <p class="about-paragraph">I started as a sound engineer, which taught me to think in frequencies and temporal structures. That background shapes how I approach code—not as static instructions, but as systems that breathe and evolve.</p>
+            <p class="about-paragraph">Today I work with teams who value craft over convenience. I believe the best interfaces are the ones you forget you're using, where the technology dissolves and only the intent remains.</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <h3>8+</h3>
+                    <p>Years active</p>
+                </div>
+                <div class="stat-item">
+                    <h3>47</h3>
+                    <p>Projects shipped</p>
+                </div>
+                <div class="stat-item">
+                    <h3>12</h3>
+                    <p>Open source tools</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="contact-inner">
+            <div class="contact-info">
+                <div class="section-label">Contact</div>
+                <h2 class="section-title">Start a project</h2>
+                <a href="mailto:hello@jvance.dev" class="contact-email">hello@jvance.dev</a>
+                <div class="social-links">
+                    <a href="#">GitHub</a>
+                    <a href="#">Are.na</a>
+                    <a href="#">Read.cv</a>
+                </div>
+            </div>
+            <form class="contact-form" onsubmit="event.preventDefault(); alert('Form submitted!');">
+                <div class="form-group">
+                    <input type="text" id="name" placeholder=" " required>
+                    <label for="name">Name</label>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder=" " required>
+                    <label for="email">Email</label>
+                </div>
+                <div class="form-group">
+                    <textarea id="message" placeholder=" " required></textarea>
+                    <label for="message">Tell me about your project</label>
+                </div>
+                <button type="submit" class="submit-btn">Send message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 J. Vance — Built with intention</p>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Filmstrip navigation
+        const filmstrip = document.getElementById('filmstrip');
+        function scrollFilm(direction) {
+            const scrollAmount = filmstrip.offsetWidth * 0.85;
+            filmstrip.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        // Generate about grid
+        const aboutGrid = document.getElementById('aboutGrid');
+        for (let i = 0; i < 24; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+            if (Math.random() > 0.7) cell.classList.add('active');
+            if (Math.random() > 0.9) cell.classList.add('lime');
+            aboutGrid.appendChild(cell);
+        }
+
+        // Animate grid cells on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const cells = entry.target.querySelectorAll('.grid-cell');
+                    cells.forEach((cell, i) => {
+                        setTimeout(() => {
+                            cell.style.transform = 'scale(0.8)';
+                            setTimeout(() => {
+                                cell.style.transform = 'scale(1)';
+                            }, 150);
+                        }, i * 30);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        observer.observe(aboutGrid);
+    </script>
+</body>
+</html>

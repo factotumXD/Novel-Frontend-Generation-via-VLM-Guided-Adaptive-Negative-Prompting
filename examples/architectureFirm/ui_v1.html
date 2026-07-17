@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASSING — Brutalist Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --concrete: #c4c4c4;
+            --concrete-dark: #8a8a8a;
+            --concrete-light: #e8e8e8;
+            --rust: #b7410e;
+            --rust-dark: #8a2f0a;
+            --warning: #f4d03f;
+            --void: #1a1a1a;
+            --void-light: #2d2d2d;
+        }
+
+        @font-face {
+            font-family: 'System';
+            src: local('system-ui');
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--void);
+            color: var(--concrete);
+            overflow-x: hidden;
+            line-height: 1.1;
+        }
+
+        /* SCROLLBAR AS EXPOSED STRUCTURE */
+        ::-webkit-scrollbar {
+            width: 24px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--void);
+            border-left: 4px solid var(--rust);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--concrete-dark);
+            border: 2px solid var(--void);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--rust);
+        }
+
+        /* NAVIGATION — EXPOSED BEAM */
+        .nav-beam {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: var(--void);
+            border-bottom: 8px solid var(--rust);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+        }
+
+        .nav-logo {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            color: var(--concrete);
+        }
+
+        .nav-logo span {
+            color: var(--rust);
+        }
+
+        .hamburger {
+            width: 48px;
+            height: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .hamburger div {
+            width: 100%;
+            height: 8px;
+            background: var(--concrete-dark);
+            transition: background 0.2s;
+        }
+
+        .hamburger:hover div {
+            background: var(--rust);
+        }
+
+        /* HERO — MONOLITHIC MASSING */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 120px 24px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 40px,
+                    rgba(183, 65, 14, 0.03) 40px,
+                    rgba(183, 65, 14, 0.03) 41px
+                );
+            pointer-events: none;
+        }
+
+        .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 6px;
+            color: var(--rust);
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: clamp(48px, 15vw, 200px);
+            font-weight: 900;
+            line-height: 0.85;
+            color: var(--concrete);
+            letter-spacing: -4px;
+            word-break: break-all;
+        }
+
+        .hero-title-line-2 {
+            font-size: clamp(24px, 8vw, 100px);
+            color: var(--concrete-dark);
+            margin-top: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            max-width: 480px;
+            margin-top: 48px;
+            color: var(--concrete-dark);
+            line-height: 1.6;
+            border-left: 4px solid var(--rust);
+            padding-left: 16px;
+        }
+
+        .hero-coords {
+            position: absolute;
+            top: 80px;
+            right: 24px;
+            font-size: 10px;
+            color: var(--concrete-dark);
+            text-align: right;
+            line-height: 1.8;
+        }
+
+        /* SECTION — STAGGERED BLOCKS */
+        .section {
+            padding: 0;
+            position: relative;
+        }
+
+        .section-header {
+            padding: 80px 24px 40px;
+            position: relative;
+        }
+
+        .section-number {
+            font-size: 10px;
+            color: var(--rust);
+            letter-spacing: 4px;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: clamp(36px, 6vw, 80px);
+            font-weight: 900;
+            line-height: 0.9;
+            color: var(--concrete);
+        }
+
+        /* PROJECT BLOCKS — POURED IN PLACE */
+        .project-grid {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-block {
+            display: grid;
+            grid-template-columns: 1fr;
+            border-top: 1px solid var(--void-light);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .project-block {
+                grid-template-columns: 40% 60%;
+            }
+        }
+
+        .project-block:nth-child(even) {
+            background: var(--void-light);
+        }
+
+        .project-block:nth-child(odd) {
+            background: var(--void);
+        }
+
+        .project-info {
+            padding: 48px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 300px;
+        }
+
+        .project-meta {
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--rust);
+            text-transform: uppercase;
+        }
+
+        .project-name {
+            font-size: clamp(24px, 4vw, 48px);
+            font-weight: 900;
+            line-height: 1;
+            margin: 16px 0;
+            color: var(--concrete);
+        }
+
+        .project-desc {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--concrete-dark);
+            max-width: 400px;
+        }
+
+        .project-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--void-light);
+        }
+
+        .stat-label {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--concrete-dark);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--concrete);
+            margin-top: 4px;
+        }
+
+        .project-image {
+            position: relative;
+            min-height: 300px;
+            overflow: hidden;
+        }
+
+        .project-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+            transition: filter 0.4s;
+        }
+
+        .project-block:hover .project-image img {
+            filter: grayscale(0%) contrast(1);
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(26, 26, 26, 0.1) 2px,
+                rgba(26, 26, 26, 0.1) 4px
+            );
+            pointer-events: none;
+        }
+
+        .project-block::after {
+            content: attr(data-index);
+            position: absolute;
+            bottom: -40px;
+            right: 24px;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(196, 196, 196, 0.03);
+            line-height: 1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* MANIFESTO — EXPOSED STRUCTURE */
+        .manifesto {
+            padding: 160px 24px;
+            background: var(--concrete);
+            color: var(--void);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .manifesto::before {
+            content: 'MASS';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30vw;
+            font-weight: 900;
+            color: rgba(26, 26, 26, 0.04);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .manifesto-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .manifesto-label {
+            font-size: 10px;
+            letter-spacing: 6px;
+            color: var(--rust);
+            margin-bottom: 32px;
+        }
+
+        .manifesto-text {
+            font-size: clamp(18px, 3vw, 32px);
+            font-weight: bold;
+            line-height: 1.4;
+            color: var(--void);
+        }
+
+        .manifesto-text span {
+            color: var(--rust-dark);
+        }
+
+        /* CONTACT — I-BEAM FORM */
+        .contact {
+            padding: 120px 24px;
+            background: var(--void);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .contact-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .contact-info h2 {
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 900;
+            line-height: 0.9;
+            margin-bottom: 48px;
+        }
+
+        .contact-detail {
+            margin-bottom: 32px;
+        }
+
+        .contact-detail-label {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: var(--rust);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .contact-detail-value {
+            font-size: 16px;
+            color: var(--concrete);
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: var(--rust);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            background: var(--void-light);
+            border: none;
+            border-left: 4px solid var(--concrete-dark);
+            color: var(--concrete);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-left-color: var(--rust);
+        }
+
+        .form-input::placeholder {
+            color: var(--concrete-dark);
+        }
+
+        textarea.form-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 20px;
+            background: var(--rust);
+            color: var(--void);
+            border: none;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .form-submit:hover {
+            background: var(--warning);
+            color: var(--void);
+        }
+
+        /* FOOTER — BURIED FOUNDATION */
+        .footer {
+            padding: 80px 24px;
+            background: var(--void-light);
+            border-top: 1px solid var(--void);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 48px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-block h4 {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: var(--rust);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .footer-block p,
+        .footer-block a {
+            font-size: 12px;
+            color: var(--concrete-dark);
+            line-height: 2;
+            text-decoration: none;
+            display: block;
+        }
+
+        .footer-block a:hover {
+            color: var(--rust);
+        }
+
+        .footer-copyright {
+            margin-top: 80px;
+            padding-top: 24px;
+            border-top: 1px solid var(--void);
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--concrete-dark);
+        }
+
+        /* WARNING STRIPE */
+        .warning-stripe {
+            height: 24px;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--warning),
+                var(--warning) 10px,
+                var(--void) 10px,
+                var(--void) 20px
+            );
+        }
+
+        /* MOBILE MENU */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--void);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .mobile-menu a {
+            font-size: clamp(24px, 6vw, 48px);
+            font-weight: 900;
+            color: var(--concrete);
+            text-decoration: none;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--void-light);
+            display: block;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--rust);
+        }
+
+        .menu-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--rust);
+            cursor: pointer;
+        }
+
+        /* SCROLL REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav class="nav-beam">
+        <div class="nav-logo">MASS<span>ING</span></div>
+        <div class="hamburger" onclick="toggleMenu()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="menu-close" onclick="toggleMenu()">×</div>
+        <a href="#projects" onclick="toggleMenu()">PROJECTS</a>
+        <a href="#manifesto" onclick="toggleMenu()">MANIFESTO</a>
+        <a href="#contact" onclick="toggleMenu()">CONTACT</a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-coords">
+            51.5074° N<br>
+            0.1278° W<br>
+            ———<br>
+            EST. 1972
+        </div>
+        <div class="hero-eyebrow">Brutalist Architecture Office</div>
+        <h1 class="hero-title">
+            RAW<br>
+            <span class="hero-title-line-2">MASS</span>
+        </h1>
+        <p class="hero-subtitle">
+            We do not decorate. We construct. Every element serves structure. 
+            Every surface reveals material. Architecture as geological event—
+            poured, stacked, left to weather.
+        </p>
+    </section>
+
+    <!-- WARNING STRIPE -->
+    <div class="warning-stripe"></div>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+        <div class="section-header">
+            <div class="section-number">001 — SELECTED WORKS</div>
+            <h2 class="section-title">POURED<br>CONCRETE</h2>
+        </div>
+
+        <div class="project-grid">
+            <article class="project-block" data-index="01">
+                <div class="project-info">
+                    <div>
+                        <div class="project-meta">Residential — 2019</div>
+                        <h3 class="project-name">BARBICAN<br>EXTENSION</h3>
+                        <p class="project-desc">
+                            A residential addition that refuses to apologize for its presence. 
+                            Board-marked concrete walls contain living spaces within a 
+                            monolithic shell, punctuated only by deep-set apertures.
+                        </p>
+                    </div>
+                    <div class="project-stats">
+                        <div>
+                            <div class="stat-label">Area</div>
+                            <div class="stat-value">4,200 m²</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Height</div>
+                            <div class="stat-value">12 FL</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Status</div>
+                            <div class="stat-value">Built</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-image">
+                    <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&h=600&fit=crop" alt="Brutalist concrete building with deep windows">
+                    <div class="image-overlay"></div>
+                </div>
+            </article>
+
+            <article class="project-block" data-index="02">
+                <div class="project-info">
+                    <div>
+                        <div class="project-meta">Cultural — 2016</div>
+                        <h3 class="project-name">SOUTHBANK<br>CENTRE</h3>
+                        <p class="project-desc">
+                            A brutalist intervention into the existing cultural complex. 
+                            New concrete volumes interlock with the 1960s fabric, 
+                            exposing the structural logic of both old and new.
+                        </p>
+                    </div>
+                    <div class="project-stats">
+                        <div>
+                            <div class="stat-label">Area</div>
+                            <div class="stat-value">12,000 m²</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Height</div>
+                            <div class="stat-value">8 FL</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Status</div>
+                            <div class="stat-value">Built</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-image">
+                    <img src="https://images.unsplash.com/photo-1518005020951-eccb494adbd4?w=800&h=600&fit=crop" alt="Brutalist concrete cultural center">
+                    <div class="image-overlay"></div>
+                </div>
+            </article>
+
+            <article class="project-block" data-index="03">
+                <div class="project-info">
+                    <div>
+                        <div class="project-meta">Infrastructure — 2022</div>
+                        <h3 class="project-name">THAMES<br>BARRIER</h3>
+                        <p class="project-desc">
+                            Not a building but a geological insertion. Mass concrete 
+                            piers resist the river's force while housing operational 
+                            facilities within their hollow cores.
+                        </p>
+                    </div>
+                    <div class="project-stats">
+                        <div>
+                            <div class="stat-label">Area</div>
+                            <div class="stat-value">520 m²</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Span</div>
+                            <div class="stat-value">520 m</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Status</div>
+                            <div class="stat-value">Complete</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-image">
+                    <img src="https://images.unsplash.com/photo-1577495508041-b0a548c811f7?w=800&h=600&fit=crop" alt="Concrete infrastructure and water">
+                    <div class="image-overlay"></div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" id="manifesto">
+        <div class="manifesto-content reveal">
+            <div class="manifesto-label">Our Position</div>
+            <p class="manifesto-text">
+                We reject the <span>veneer</span>. We reject the <span>facade</span>. 
+                Architecture is not packaging—it is <span>substance</span>. 
+                Every material we specify is left <span>raw</span>, every joint is 
+                <span>exposed</span>, every structural decision is <span>visible</span>. 
+                The building does not pretend. It <span>is</span>.
+            </p>
+        </div>
+    </section>
+
+    <!-- WARNING STRIPE -->
+    <div class="warning-stripe"></div>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+        <div class="contact-grid">
+            <div class="contact-info reveal">
+                <h2>INITIATE<br>PROJECT</h2>
+                
+                <div class="contact-detail">
+                    <div class="contact-detail-label">Studio</div>
+                    <div class="contact-detail-value">
+                        42 Brutalist Way<br>
+                        London, EC1V 4PY<br>
+                        United Kingdom
+                    </div>
+                </div>
+
+                <div class="contact-detail">
+                    <div class="contact-detail-label">Telephone</div>
+                    <div class="contact-detail-value">+44 (0)20 7946 0958</div>
+                </div>
+
+                <div class="contact-detail">
+                    <div class="contact-detail-label">Electronic Mail</div>
+                    <div class="contact-detail-value">studio@massing.io</div>
+                </div>
+            </div>
+
+            <form class="reveal" onsubmit="event.preventDefault(); alert('Message poured. We will set.');">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" placeholder="YOUR NAME" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="YOUR@EMAIL.COM" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Project Type</label>
+                    <input type="text" class="form-input" placeholder="RESIDENTIAL / CULTURAL / INFRASTRUCTURE">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-input" placeholder="DESCRIBE YOUR PROJECT..." required></textarea>
+                </div>
+                <button type="submit" class="form-submit">Transmit →</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-block">
+                <h4>Office</h4>
+                <p>Massing Architects Ltd.</p>
+                <p>42 Brutalist Way</p>
+                <p>London EC1V 4PY</p>
+            </div>
+            <div class="footer-block">
+                <h4>Navigation</h4>
+                <a href="#projects">Projects</a>
+                <a href="#manifesto">Manifesto</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="footer-block">
+                <h4>Connect</h4>
+                <a href="#">Instagram</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">Archello</a>
+            </div>
+            <div class="footer-block">
+                <h4>Legal</h4>
+                <p>© 2024 Massing Architects</p>
+                <p>All rights reserved</p>
+                <p>RIBA Chartered Practice</p>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            CONCRETE DOES NOT APOLOGIZE — EST. 1972
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMenu() {
+            document.getElementById('mobileMenu').classList.toggle('open');
+        }
+
+        // Scroll reveal
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Parallax effect on hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero && scrolled < window.innerHeight) {
+                hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+        });
+    </script>
+</body>
+</html>
